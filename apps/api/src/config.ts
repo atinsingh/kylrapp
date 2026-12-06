@@ -51,5 +51,7 @@ export const config = {
     scale: Number(process.env.RATE_LIMIT_SCALE ?? 1),
   },
   mailFrom: process.env.MAIL_FROM ?? 'Klyr <no-reply@klyr.ca>',
+  /** Where a new lead from the marketing site is announced (a shared inbox). Unset: Klyr Admin only. */
+  leadsInbox: process.env.LEADS_NOTIFY_EMAIL,
   smtpUrl: process.env.SMTP_URL,
 };

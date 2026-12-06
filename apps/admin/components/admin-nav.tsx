@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Activity, BadgeCheck, Calculator, ClipboardList, Landmark, LayoutGrid, Lock, Rss, SlidersHorizontal, Users } from 'lucide-react';
+import { Activity, BadgeCheck, Calculator, ClipboardList, Inbox, Landmark, LayoutGrid, Lock, Rss, SlidersHorizontal, Users } from 'lucide-react';
 
 export const ADMIN_LINKS = [
   ['/', 'home', 'Overview', LayoutGrid],
+  ['/leads', 'leads', 'Leads', Inbox],
   ['/field-activity', 'field-activity', 'Field activity', Activity],
   ['/id-reviews', 'id-reviews', 'ID reviews', BadgeCheck],
   ['/payouts', 'payouts', 'Trust and payouts', Landmark],

@@ -24,7 +24,8 @@ export function SiteFooter() {
             <h4>Your account</h4>
             <ul>
               <li><a href={START}>Get started</a></li>
-              <li><a href={SIGN_IN}>Sign in</a></li>
+              {SIGN_IN && <li><a href={SIGN_IN}>Sign in</a></li>}
+              <li><Link href="/#talk">Talk to an agent</Link></li>
             </ul>
           </div>
           <div>

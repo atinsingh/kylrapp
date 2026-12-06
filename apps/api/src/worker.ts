@@ -11,6 +11,7 @@ import { createPusher } from './notify/push.js';
 import { sendSearchAlerts } from './listings/alerts.js';
 import { lapseDue, remindDeadlines } from './offers/progress.service.js';
 import { sendVisitReminders } from './notify/visit-notes.js';
+import { purgeOldLeads } from './leads/retention.js';
 
 const connection = { url: process.env.REDIS_URL ?? 'redis://localhost:6379' };
 const { db } = createDb();
@@ -28,7 +29,8 @@ const workers = [
     return { lapsed: await lapseDue(x), reminded: await remindDeadlines(x) };
   }, { connection }),
   // Saved-search alerts: instant ones each run, daily digests from 7 am Toronto.
-  new Worker(QUEUES.alerts, async () => ({ sent: await sendSearchAlerts({ db, notify, mail }) }), { connection }),
+  // Marketing-site leads older than two years are removed on the same run.
+  new Worker(QUEUES.alerts, async () => ({ sent: await sendSearchAlerts({ db, notify, mail }), leadsPurged: await purgeOldLeads(db) }), { connection }),
   new Worker(QUEUES.visitReminders, async () => ({ sent: await sendVisitReminders(db, notify) }), { connection }),
 ];
 

@@ -3,10 +3,11 @@ import { ArrowRight } from 'lucide-react';
 import { ADMIN_LINKS, AdminNav } from '@/components/admin-nav';
 
 /** Apple system colours for each module's icon. */
-const TINT: Record<string, string> = { 'field-activity': '#34C759', 'id-reviews': '#007AFF', payouts: '#FF9500', 'listings-feed': '#5856D6', marketplace: '#30B0C7', privacy: '#8E8E93', assumptions: '#AF52DE', users: '#FF2D55' };
+const TINT: Record<string, string> = { leads: '#2350F0', 'field-activity': '#34C759', 'id-reviews': '#007AFF', payouts: '#FF9500', 'listings-feed': '#5856D6', marketplace: '#30B0C7', privacy: '#8E8E93', assumptions: '#AF52DE', users: '#FF2D55' };
 
 /** What each module is for. Klyr AI review waits on Klyr AI itself. */
 const ABOUT: Record<string, string> = {
+  leads: 'People who asked to talk to an agent on klyr.ca: who they are, what they want, and who called them back.',
   'field-activity': 'Showings with GPS check-in, refused attempts and time on site, per agent.',
   'id-reviews': 'FINTRAC ID checks waiting for review: third-party and politically exposed determinations.',
   payouts: 'Commission received, then each buyer’s cash back by EFT.',

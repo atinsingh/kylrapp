@@ -17,9 +17,10 @@ export function SiteHeader() {
           <Link href="/#rent">Rent</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/#faq">Questions</Link>
+          <Link href="/#talk">Talk to us</Link>
         </nav>
         <div className="hdr-cta">
-          <a href={SIGN_IN} className="signin">Sign in</a>
+          {SIGN_IN && <a href={SIGN_IN} className="signin">Sign in</a>}
           <a href={START} className="btn small">Get started</a>
         </div>
       </div>

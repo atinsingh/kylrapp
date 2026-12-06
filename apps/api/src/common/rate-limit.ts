@@ -18,6 +18,8 @@ export const BUCKETS = {
   partnerApi: { limit: 120, windowSec: 60, by: 'key' },
   /** Bulk quote imports from the portal. */
   import: { limit: 20, windowSec: 60, by: 'ip' },
+  /** The marketing site's contact form: a person sends one, a bot sends hundreds. */
+  lead: { limit: 5, windowSec: 60, by: 'ip' },
 } as const;
 export type Bucket = keyof typeof BUCKETS;
 

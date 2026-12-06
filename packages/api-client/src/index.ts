@@ -1,4 +1,4 @@
-import type { Me, SessionResponse, SignupRequest } from '@klyr/contracts';
+import type { LeadIntent, LeadRequest, LeadStatus, Me, SessionResponse, SignupRequest } from '@klyr/contracts';
 
 export interface Result<T> { ok: boolean; status: number; data: T; error?: ApiError }
 export interface ApiError { code?: string; message?: unknown }
@@ -252,6 +252,14 @@ export type QuoteInput = { providerId: string; referralFee: number; validDays: n
   | { kind: 'lawyer'; fee: number; disbursements: number; titleInsurance: number }
   | { kind: 'inspector'; price: number; reportHours: number }
   | { kind: 'insurer'; annualPremium: number; deductible: number });
+/** A "talk to an agent" request from the marketing site, as Klyr Admin sees it. */
+export interface Lead {
+  id: string; name: string; email: string; phone: string | null; intent: LeadIntent; area: string | null;
+  timeline: 'now' | '3_months' | '6_months' | 'browsing' | null; message: string | null; marketingConsent: boolean;
+  source: string | null; utm: { source?: string; medium?: string; campaign?: string } | null;
+  status: LeadStatus; note: string | null; handledByName: string | null; handledAt: string | null; createdAt: string;
+}
+export interface LeadList { counts: Record<LeadStatus, number>; leads: Lead[] }
 export interface PrivacyRequest { id: string; kind: 'access' | 'correction' | 'deletion'; details: string | null; status: 'open' | 'completed' | 'denied'; dueAt: string; response: string | null; decidedAt: string | null; createdAt: string }
 export interface FeedStatus {
   feed: { name: string; connected: boolean; note: string };
@@ -474,6 +482,8 @@ export function createClient(opts: ClientOptions) {
       createKey: (name: string) => post<{ key: string; keys: PartnerKey[] }>('/partner/keys', { name }),
       revokeKey: (id: string) => del<PartnerKey[]>(`/partner/keys/${encodeURIComponent(id)}`),
     },
+    /** The marketing site's contact form: no account needed. */
+    sendLead: (lead: LeadRequest) => post<{ received: true }>('/leads', lead),
     admin: {
       partners: () => get<{ email: string; name: string | null; orgId: string | null; role: string }[]>('/admin/partners'),
       changePartner: (email: string, orgId: string, action: 'grant' | 'revoke') => post<{ email: string; name: string | null; orgId: string | null; role: string }[]>('/admin/partners', { email, orgId, action }),
@@ -486,6 +496,9 @@ export function createClient(opts: ClientOptions) {
       suspendListing: (id: string, reason: string) => post<FeedStatus>(`/admin/listings-feed/${encodeURIComponent(id)}/suspend`, { reason }),
       restoreListing: (id: string) => post<FeedStatus>(`/admin/listings-feed/${encodeURIComponent(id)}/restore`),
       marketplace: () => get<MarketplaceAudit>('/admin/marketplace'),
+      leads: (status?: LeadStatus) => get<LeadList>(`/admin/leads${status ? `?status=${status}` : ''}`),
+      updateLead: (id: string, status: LeadStatus, note?: string) => post<LeadList>(`/admin/leads/${encodeURIComponent(id)}`, { status, note }),
+      deleteLead: (id: string) => del<LeadList>(`/admin/leads/${encodeURIComponent(id)}`),
       privacy: () => get<(PrivacyRequest & { email: string; name: string | null; overdue: boolean })[]>('/admin/privacy'),
       decidePrivacy: (id: string, result: 'completed' | 'denied', response: string) => post<unknown>(`/admin/privacy/${encodeURIComponent(id)}`, { result, response }),
       assumptions: () => get<AssumptionsAdmin>('/admin/assumptions'),

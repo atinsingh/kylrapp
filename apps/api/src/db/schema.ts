@@ -685,3 +685,27 @@ export const auditLog = pgTable('audit_log', {
   data: jsonb('data'),
   at: ts('at').notNull().defaultNow(),
 });
+
+/**
+ * "Talk to an agent" requests from the marketing site, before the person has an account. Personal information:
+ * kept only to answer the request, removed on request (Klyr Admin → Leads) and after two years.
+ */
+export const leads = pgTable('leads', {
+  id: id(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  intent: text('intent', { enum: ['buy', 'sell', 'sell_buy', 'rent', 'lease'] }).notNull(),
+  area: text('area'),
+  timeline: text('timeline', { enum: ['now', '3_months', '6_months', 'browsing'] }),
+  message: text('message'),
+  /** Express consent to marketing email (CASL), with when it was given. */
+  marketingConsentAt: ts('marketing_consent_at'),
+  source: text('source'),
+  utm: jsonb('utm'),
+  status: text('status', { enum: ['new', 'contacted', 'qualified', 'closed'] }).notNull().default('new'),
+  note: text('note'),
+  handledBy: uuid('handled_by').references(() => users.id),
+  handledAt: ts('handled_at'),
+  createdAt: created(),
+}, t => [index('leads_status_created_idx').on(t.status, t.createdAt), index('leads_email_idx').on(t.email)]);

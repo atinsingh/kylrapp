@@ -3,8 +3,9 @@ import { Check } from 'lucide-react';
 import { HST, LANDLORD_FEE, money, SELLER_FLAT_FEE, SELLER_PERCENT_FEE } from '@klyr/core';
 import { CashBackSlider } from '@/components/cash-back-slider';
 import { CostCalculator } from '@/components/cost-calculator';
+import { LeadForm } from '@/components/lead-form';
 import { SellerCalculator } from '@/components/seller-calculator';
-import { START } from '@/lib/links';
+import { APP_URL, START } from '@/lib/links';
 
 const css = `
 .hero{position:relative;padding:56px 0 96px;overflow:hidden}
@@ -75,11 +76,26 @@ const css = `
 .faq summary::after{content:"+";font-size:24px;font-weight:400;color:var(--brand);line-height:1}
 .faq details[open] summary::after{content:"−"}
 .faq p{color:var(--muted);margin:12px 0 0;max-width:70ch}
-.cta-band{background:var(--brand);color:#fff;border-radius:28px;padding:64px 56px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;border:1.5px solid var(--ink);box-shadow:6px 8px 0 var(--ink)}
-.cta-band .btn{background:var(--hl);color:var(--ink)}
-.cta-band .btn:hover{background:#ffe38f}
+.lf{background:#fff;border:1.5px solid var(--ink);border-radius:24px;padding:28px;box-shadow:6px 8px 0 var(--ink);display:flex;flex-direction:column;gap:16px;position:relative}
+.lf-done{gap:10px;padding:40px 28px}
+.lf-row{display:flex;flex-direction:column;gap:8px}
+.lf-label,.lf-field{font-size:14px;font-weight:600;color:var(--ink)}
+.lf .seg{flex-wrap:wrap}
+.lf .seg button{min-height:40px;font-size:14px;flex:1 0 auto;padding:0 12px}
+.lf .seg button[aria-checked=true]{background:var(--brand);color:#fff;box-shadow:none}
+.lf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lf-field{display:flex;flex-direction:column;gap:6px}
+.lf-field>span{display:flex;gap:6px;align-items:baseline}
+.lf-field small{font-weight:400;color:var(--faint)}
+.lf-field input,.lf-field select,.lf-field textarea{font:inherit;font-weight:400;font-size:16px;min-height:48px;border-radius:12px;border:1px solid var(--sep);background:#fff;padding:0 14px;color:var(--ink);width:100%}
+.lf-field textarea{padding:12px 14px;resize:vertical}
+.lf-field input:focus,.lf-field select:focus,.lf-field textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(35,80,240,.22)}
+.lf-check{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--muted)}
+.lf-check input{width:18px;height:18px;margin-top:3px;accent-color:var(--brand);flex:none}
+.lf-error{background:#FDECEA;color:#C8281E;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:500}
+.lf .btn[disabled]{opacity:.6;cursor:default}
 @media (max-width:960px){.hero .grid2{grid-template-columns:1fr}.steps3,.catch,.also,.still{grid-template-columns:1fr}.note-arrow{display:none}}
-@media (max-width:560px){.hero{padding:32px 0 64px}.calc-opts{grid-template-columns:1fr}.calc-big{font-size:42px}.cta-band{padding:40px 24px}.cheque{padding:22px 20px 18px}.cheque-wrap{padding:8px 0 0}.cheque-wrap::before{inset:24px -6px -12px 14px}}
+@media (max-width:560px){.hero{padding:32px 0 64px}.calc-opts{grid-template-columns:1fr}.calc-big{font-size:42px}.lf{padding:22px 18px}.lf-grid{grid-template-columns:1fr}.cheque{padding:22px 20px 18px}.cheque-wrap{padding:8px 0 0}.cheque-wrap::before{inset:24px -6px -12px 14px}}
 `;
 
 const ON_FEE = money(Math.round(LANDLORD_FEE * HST));
@@ -102,7 +118,7 @@ export default function HomePage() {
               When you buy, the seller pays your agent’s brokerage a commission. Most brokerages keep it. <strong>We send most of it to you:</strong> about {money(EX.low)} on a {money(EX.price)} home.
             </p>
             <div className="hero-ctas">
-              <a href={START} className="btn">See homes and your cash back</a>
+              <a href={START} className="btn">{APP_URL ? 'See homes and your cash back' : 'Talk to an agent'}</a>
               <Link href="#how" className="quiet">Wait, how?</Link>
             </div>
             <p className="note" style={{ margin: 0, fontSize: 14 }}>Free to join. A licensed Ontario agent represents you. Klyr Realty Inc., Brokerage is registered with RECO.</p>
@@ -248,15 +264,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <div className="cta-band">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 640 }}>
-              <h2 className="h2" style={{ color: '#fff' }}>Find out what’s coming back to you.</h2>
-              <p style={{ margin: 0, fontSize: 19, color: 'rgba(255,255,255,.85)' }}>Two minutes to sign up. No cost, and nothing to commit to until you’re ready to see homes.</p>
-            </div>
-            <a href={START} className="btn">Show me my cash back</a>
+      <section className="section" id="talk">
+        <div className="wrap grid2" style={{ alignItems: 'start' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, position: 'sticky', top: 100 }}>
+            <span className="hand">no pressure</span>
+            <h2 className="h2">Find out what’s coming back to you.</h2>
+            <p className="lead">Tell us what you’re looking for. A licensed Klyr agent will reply within one business day with real numbers for your budget and area.</p>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {['It costs nothing to ask', 'No commitment until you sign a buyer agreement', 'One reply from a person, not a drip campaign'].map(t => (
+                <li key={t} style={{ display: 'flex', gap: 10 }}><Check size={20} strokeWidth={3} color="var(--money)" aria-hidden style={{ flex: 'none', marginTop: 3 }} />{t}</li>
+              ))}
+            </ul>
           </div>
+          <LeadForm />
         </div>
       </section>
     </>

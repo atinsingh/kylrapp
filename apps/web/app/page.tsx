@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { SearchX } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import type { Me } from '@klyr/contracts';
 import type { ListingCard } from '@klyr/api-client';
@@ -33,10 +34,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     return `/${p.size ? '?' + p : ''}`;
   };
   return (
-    <main style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px 48px' }}>
+    <main style={{ maxWidth: 1180, margin: '0 auto', padding: '28px 16px 48px' }}>
       <AppHeader me={me.data} current="search" />
       <h1 className="k-h1" style={{ margin: '0 0 4px' }}>Search</h1>
-      <p style={{ color: 'var(--muted)', margin: '0 0 16px' }}>All-in cost to close after your cash back.{data ? ` Estimate as of ${shortDate(data.asOf)}.` : ''}</p>
+      <p style={{ color: 'var(--muted)', margin: '0 0 16px' }}>Every home shows what you’ll pay to close after your Klyr cash back.{data ? ` Estimate as of ${shortDate(data.asOf)}.` : ''}</p>
       <Suspense><FilterBar /></Suspense>
       {!data && <p role="alert">Can’t load homes right now. Try again in a moment.</p>}
       {data && (
@@ -49,15 +50,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </div>
       )}
       {data && data.results.length === 0 && (
-        <div className="k-card" style={{ alignItems: 'flex-start' }}>
+        <div className="k-empty">
+          <span className="k-empty-icon"><SearchX size={24} aria-hidden /></span>
           <strong>No homes match</strong>
-          <span className="k-note">Try a higher budget or another home type.</span>
+          <p>Try a higher budget or another home type.</p>
+          <Link href="/" className="k-btn k-alt">Clear filters</Link>
         </div>
       )}
       {data && data.results.length > 0 && (mapView ? <ListingMap homes={data.results} /> : <ListingCards homes={data.results} />)}
       {data?.capped && <p>Showing the first 100 homes. Refine your search to see more.</p>}
-      <p className="k-note" style={{ marginTop: 24 }}>
-        All-in = land transfer tax after first-time refunds + lawyer + inspection + title insurance + adjustments − your Klyr cash back, using <Link href="/estimate">your inputs</Link>. Down payment is shown on each listing. Up to 100 homes per search, as MLS® rules require.
+      <p className="k-info" style={{ marginTop: 24 }}>
+        <span><strong>How the closing number works.</strong> Land transfer tax after first-time refunds + lawyer + inspection + title insurance + adjustments − your Klyr cash back, using <Link href="/estimate">your inputs</Link>. Down payment is shown on each listing. Up to 100 homes per search, as MLS® rules require.</span>
       </p>
       <CompareBar />
       <footer style={{ fontSize: 12, color: 'var(--muted)', marginTop: 16 }}>{BROKERAGE_LINE} · {LISTING_DATA_LINE}</footer>

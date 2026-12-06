@@ -14,12 +14,15 @@ afterAll(async () => { for (const c of cleanup) await c(); await h?.app.close();
 
 const mail = (to: string) => h.outbox.filter(m => m.to === to).at(-1)!;
 const sign = { typedName: 'Test Buyer', readConfirmed: true };
+/** Move-in on the first of the month after next, so the test never asks for a date in the past. */
+const START = (() => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 2, 1)).toISOString().slice(0, 10); })();
+const FIRST_ANNIVERSARY = `${Number(START.slice(0, 4)) + 1}${START.slice(4)}`;
 const home = {
   address: '9 Willow St', unit: '2', city: 'Toronto', type: 'Condo', beds: 2, baths: 1, sqft: 820, firstOccupied: '2021-05-01',
-  parking: '1 underground', utilities: 'Hydro extra', furnished: false, description: 'Bright two-bedroom by the subway.', rent: 3100, availableFrom: '2026-12-01',
+  parking: '1 underground', utilities: 'Hydro extra', furnished: false, description: 'Bright two-bedroom by the subway.', rent: 3100, availableFrom: START,
 };
 const profile = (income: number) => ({
-  monthlyIncome: income, employer: 'Lakeshore Hospital', jobTitle: 'Nurse', occupants: 2, moveIn: '2026-12-01',
+  monthlyIncome: income, employer: 'Lakeshore Hospital', jobTitle: 'Nurse', occupants: 2, moveIn: START,
   references: [{ name: 'Sam Okoye', phone: '416-555-0101', relation: 'landlord' }], creditConsent: true,
 });
 
@@ -37,8 +40,8 @@ describe('renting and leasing out', () => {
     expect((await h.call('GET', '/leasing', undefined, ll.t)).body.code).toBe('not_leasing');
     const started = (await h.call('POST', '/leasing', home, ll.t)).body;
     expect(started).toMatchObject({ stage: 'preparing', rent: 3100, tenantSidePct: 0.5, rentControlled: false, net: { gross: 37_200, fee: 790, tenantSide: 1752 } });
-    expect((await h.call('PUT', '/leasing/plan', { rent: 3000, tenantSidePct: 1, availableFrom: '2026-12-01' }, ll.t)).body.net).toMatchObject({ gross: 36_000, tenantSide: 3390 });
-    await h.call('PUT', '/leasing/plan', { rent: 3100, tenantSidePct: 0.5, availableFrom: '2026-12-01' }, ll.t);
+    expect((await h.call('PUT', '/leasing/plan', { rent: 3000, tenantSidePct: 1, availableFrom: START }, ll.t)).body.net).toMatchObject({ gross: 36_000, tenantSide: 3390 });
+    await h.call('PUT', '/leasing/plan', { rent: 3100, tenantSidePct: 0.5, availableFrom: START }, ll.t);
     const signed = (await h.call('POST', '/leasing/agreement/sign', sign, ll.t)).body;
     const doc = (await h.call('GET', `/documents/${signed.agreement.documentId}`, undefined, ll.t)).body;
     expect(doc.record).toMatchObject({ form: '210', title: 'Listing Agreement – Lease' });
@@ -50,14 +53,14 @@ describe('renting and leasing out', () => {
 
     // Rentals show the move-in cost and rent-control status, and never appear in the for-sale search.
     const found = (await h.call('GET', '/rentals?city=Toronto', undefined, ll.t)).body.find((r: { id: string }) => r.id === listingId);
-    expect(found).toMatchObject({ address: '9 Willow St #2', rent: 3100, moveIn: { total: 6200 }, rentControlled: false, availableFrom: '2026-12-01' });
+    expect(found).toMatchObject({ address: '9 Willow St #2', rent: 3100, moveIn: { total: 6200 }, rentControlled: false, availableFrom: START });
     expect((await h.call('GET', '/listings?city=Toronto', undefined, ll.t)).body.results.some((l: { id: string }) => l.id === listingId)).toBe(false);
 
     // Tenant A: Form 346 ($0), profile, Form 326 with the landlord, then Form 410 + 400.
     const a = await signedIn();
-    expect((await h.call('POST', `/rentals/${listingId}/apply`, { rent: 3100, startDate: '2026-12-01', termMonths: 12, ...sign }, a.t)).body.code).toBe('agreement_required');
+    expect((await h.call('POST', `/rentals/${listingId}/apply`, { rent: 3100, startDate: START, termMonths: 12, ...sign }, a.t)).body.code).toBe('agreement_required');
     expect((await h.call('POST', '/renting/agreement/sign', sign, a.t)).body.agreement).not.toBeNull();
-    const apply = (t: string, rent = 3100) => h.call('POST', `/rentals/${listingId}/apply`, { rent, startDate: '2026-12-01', termMonths: 12, ...sign }, t);
+    const apply = (t: string, rent = 3100) => h.call('POST', `/rentals/${listingId}/apply`, { rent, startDate: START, termMonths: 12, ...sign }, t);
     expect((await apply(a.t)).body.code).toBe('profile_required');
     await h.call('PUT', '/renting/profile', profile(9800), a.t);
     expect((await apply(a.t)).body.code).toBe('multiple_representation');
@@ -108,8 +111,8 @@ describe('renting and leasing out', () => {
     expect((await h.call('GET', '/rentals?city=Toronto', undefined, a.t)).body.some((r: { id: string }) => r.id === listingId)).toBe(false);
 
     // Interest on the last month's rent deposit, each anniversary at that year's guideline.
-    expect(done.interest).toEqual([{ dueDate: '2027-12-01', pct: 2.1, amount: 65.1, method: null, recordedAt: null }]);
-    expect((await h.call('POST', '/leasing/interest', { dueDate: '2027-12-01', method: 'paid' }, ll.t)).body.code).toBe('too_early');
+    expect(done.interest).toEqual([{ dueDate: FIRST_ANNIVERSARY, pct: 2.1, amount: 65.1, method: null, recordedAt: null }]);
+    expect((await h.call('POST', '/leasing/interest', { dueDate: FIRST_ANNIVERSARY, method: 'paid' }, ll.t)).body.code).toBe('too_early');
     await db.update(leaseApplications).set({ startDate: '2025-11-15' }).where(eq(leaseApplications.id, view.applications[0].id));
     const yearOne = (await h.call('POST', '/leasing/interest', { dueDate: '2026-11-15', method: 'paid' }, ll.t)).body.interest[0];
     expect(yearOne).toMatchObject({ dueDate: '2026-11-15', amount: 65.1, method: 'paid' });

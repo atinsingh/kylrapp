@@ -12,6 +12,7 @@ Source design: `design/prototype/Klyr App Core.dc.html` (71 screens: buy, sell, 
 |---|---|---|---|
 | **Klyr** (consumer) | Buyers, sellers, sell + buy, tenants, landlords | iOS + Android | `apps/mobile` (Expo) |
 | **Klyr web** (consumer) | Same as above, plus public listing pages | Web (responsive) | `apps/web` (Next.js) |
+| **klyr.ca** (marketing) | Everyone, before they sign up | Web, static and indexable | `apps/site` (Next.js) |
 | **Klyr Pro** | Agents; lawyers, lenders, inspectors, insurers | Web | `apps/pro` (Next.js) |
 | **Klyr Pro phone app** | Agents in the field | iOS + Android | `apps/agent` (Expo) |
 | **Klyr Admin** | Broker of record, compliance, privacy, ops, finance | Web, internal only | `apps/admin` (Next.js) |
@@ -112,7 +113,7 @@ One deployable, with each module owning its own tables (`apps/api/src/db/schema.
 * **local**: `docker compose up` (PostGIS, Redis, MinIO for S3, Mailpit for SES). `pnpm db:migrate && pnpm db:seed` loads the six prototype listings.
 * **dev / staging / prod**: separate AWS accounts under one Organization, all in ca-central-1. Infrastructure as Terraform (`infra/`).
 * **CI** (`.github/workflows/ci.yml`): build, typecheck, test, and migrations against PostGIS on every PR.
-* **CD**: build the API image once (`apps/api/Dockerfile`) and deploy it as two ECS services, api and worker. Web, Pro and Admin ship as Next.js standalone images. Mobile builds through EAS: store builds for native changes, OTA updates for JS-only fixes.
+* **CD**: build the API image once (`apps/api/Dockerfile`) and deploy it as two ECS services, api and worker. Site, Web, Pro and Admin ship as Next.js standalone images. The site reads `NEXT_PUBLIC_APP_URL` (the web app's address for Get started and Sign in) at build time. Mobile builds through EAS: store builds for native changes, OTA updates for JS-only fixes.
 * **Migrations**: Drizzle SQL files in `apps/api/drizzle`, applied by a one-off ECS task before each deploy. Always backward-compatible (expand, then contract).
 
 ## 8. Security baseline
@@ -240,11 +241,14 @@ Built in the API and web apps:
   * "Estimate as of" is the date the published assumptions were last reviewed, on every screen (search, listings, estimates, the phone home); the API sends it with each search, listing, estimate and `/me/assumptions`.
   * Privacy requests on the phone, under Account: ask for a copy, a correction or deletion; share the copy through the phone's share sheet once it's ready.
   * Users and roles in Klyr Admin can reassign every open deal from one agent to another current agent; each client gets an email and a push naming their new agent. An agent with open deals can only be removed after that.
-* Design system (Apple Human Interface Guidelines; `packages/tokens`, `packages/web-kit/src/styles.ts`, `apps/*/components/ui.tsx`):
-  * iOS system colours: blue tint for actions, links and the selected tab; green for money; orange for waiting; red for alerts; dark grey panels for the one big number on a screen.
-  * Grouped grey backgrounds with white inset sections, iOS radii, large titles, filled and tinted buttons, capsule chips, Settings-style rows with coloured icon tiles (Ionicons on the phone, lucide on the web).
-  * Phone apps have bottom tab bars (client: Home, Saved, Offers, Visits, Account; agent: Today, Offers, Deals, Activity, Clients). Pro, Admin and the client web use a macOS-style sidebar; the client web groups it as Buy (Search, Saved, Afford, Visits, Offers), Sell and rent (Sell, Rent, Lease out) and Account (Quotes, Documents, Security).
-  * Type: San Francisco on iPhone and Mac, Inter on Android and other browsers. Text colours meet WCAG AA.
+* Design system (`packages/tokens`, `packages/web-kit/src/styles.ts`, `apps/*/components/ui.tsx`; Apple-style layout with Klyr's own palette):
+  * Colours: Klyr Cobalt `#2350F0` for everything you can tap and the logo; ink `#0B1220` for text and the dark panel behind the one big number; emerald `#047857` only for money you keep; amber for waiting, red for alerts; warm paper `#F6F5F1` pages with white cards and hairline borders. A warm yellow marker (`highlight`) is for the marketing site only. Every text colour meets WCAG AA on white and on the page background.
+  * Logo and icons: `design/brand/*.svg` are the source; `node design/brand/render.cjs` redraws every favicon, app icon and brand PNG from them.
+  * Prices lead on search cards; the closing cost sits under the price as a labelled green chip ("$5,511 to close after $10,335 cash back"), and the listing's dark panel states the down payment too, so the closing number never reads as the price.
+  * Rules and disclosures use one quiet info style (`k-info`); empty screens use one empty state (icon, line, action; `k-empty` / `EmptyState`).
+  * Phone apps have bottom tab bars (client: Home, Saved, Offers, Visits, Account; agent: Today, Offers, Deals, Activity, Clients). Pro, Admin and the client web use a sidebar; the client web groups it as Buy (Search, Saved, Afford, Visits, Offers), Sell and rent (Sell, Rent, Lease out) and Account (Quotes, Documents, Security). Below 900 px the client web switches to a top bar and a bottom tab bar (Search, Saved, Visits, Offers, More), and search filters fold behind one Filters button.
+  * Type: San Francisco on iPhone and Mac, Inter on Android and other browsers; the marketing site uses Inter throughout.
+* Marketing site (`apps/site`, port 3003; screenshots `150`–`152`): a buyer-first home page built on one message, "Buy a home. Get thousands back." A one-slider cash-back calculator leads; below it are where the money comes from, a closing-cost calculator, an honest "what's the catch" section, and selling and renting. The calculators run `@klyr/core`, the same engine as the app. There is also a pricing page, and Get started / Sign in link into the web app. No testimonials, press logos or customer counts until there are real ones. It shows no listing photos or listing data: those are for signed-in users under the VOW terms.
 
 * Quote imports (partner portal; screenshot `146`):
   * A provider makes API keys in the portal (shown once; only a SHA-256 is stored; revoking stops a key at once). Its own system calls `GET /partner/api/requests` (open requests: amounts and notes, never the client's identity) and `POST /partner/api/quotes` with up to 50 quotes, using the key as a Bearer token.

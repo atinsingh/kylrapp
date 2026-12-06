@@ -7,25 +7,31 @@ import { SaveButton } from './save-button';
 
 const viewed = (iso: string) => 'Viewed ' + new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 
-/** Search result cards: photos, the all-in hero, key facts, brokerage, save. */
+/**
+ * Search result cards. The price leads, as on any listing site; Klyr's difference sits right under it as a
+ * labelled chip, so "$5,511" never reads as the price of the home.
+ */
 export function ListingCards({ homes }: { homes: ListingCard[] }) {
   return (
-    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>
+    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))' }}>
       {homes.map(l => (
-        <li key={l.id} style={{ background: '#fff', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <li key={l.id} className="k-home">
           <PhotoStrip photos={l.photos} address={l.address} sample={l.samplePhotos} href={`/listings/${l.id}`} />
-          <Link href={`/listings/${l.id}`} style={{ padding: '14px 16px 0', color: 'inherit', textDecoration: 'none', flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', letterSpacing: '.04em' }}>{l.allIn < 0 ? 'YOU GET BACK AT CLOSING' : 'ALL-IN TO CLOSE'}</span>
-              {l.viewedAt && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>{viewed(l.viewedAt)}</span>}
+          <Link href={`/listings/${l.id}`} className="k-home-body">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+              <span className="k-home-price">{money(l.price)}</span>
+              {l.viewedAt && <span className="k-note" style={{ fontSize: 12, fontWeight: 600 }}>{viewed(l.viewedAt)}</span>}
             </div>
-            <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-.02em', color: 'var(--money)' }}>{money(Math.abs(l.allIn))}</div>
-            <div style={{ fontWeight: 600, marginTop: 8 }}>{l.address}, {l.city}</div>
-            <div style={{ color: 'var(--muted)' }}>{money(l.price)} · {l.beds} bed · {l.baths} bath · {l.type}</div>
-            <div style={{ color: 'var(--muted)' }}>{money(l.cashBack)} cash back · {money(l.monthly)}/mo</div>
+            <div style={{ fontWeight: 600 }}>{l.address}, {l.city}</div>
+            <div className="k-note" style={{ fontSize: 14 }}>{l.beds} bed · {l.baths} bath · {l.type} · {money(l.monthly)}/mo</div>
+            <div className="k-closing">
+              {l.allIn < 0
+                ? <><strong>You get {money(-l.allIn)} back</strong> at closing</>
+                : <><strong>{money(l.allIn)} to close</strong> after {money(l.cashBack)} cash back</>}
+            </div>
           </Link>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 8px 6px 16px', gap: 8 }}>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>Listing brokerage: {l.listingBrokerage}</span>
+          <div className="k-home-foot">
+            <span>Listing brokerage: {l.listingBrokerage}</span>
             <span style={{ display: 'flex', flex: 'none' }}>
               <CompareToggle id={l.id} address={l.address} />
               <SaveButton id={l.id} saved={l.saved} address={l.address} />

@@ -14,7 +14,7 @@
       "package": "ca.klyr.pro",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#007AFF"
+        "backgroundColor": "#2350F0"
       }
     },
     "plugins": [
@@ -30,7 +30,7 @@
       [
         "expo-notifications",
         {
-          "color": "#007AFF"
+          "color": "#2350F0"
         }
       ]
     ],

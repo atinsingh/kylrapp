@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { SlidersHorizontal } from 'lucide-react';
 import type { SavedSearch, SearchFilters } from '@klyr/api-client';
 import { errorText, klyr } from '@/lib/client';
 
@@ -22,9 +23,15 @@ export function FilterBar() {
     const next = cities.includes(c) ? cities.filter(x => x !== c) : [...cities, c];
     set('city', next.join(',') || null);
   };
+  const [open, setOpen] = useState(false);
   const row = { display: 'flex', flexWrap: 'wrap' as const, gap: 6, alignItems: 'center' };
   return (
-    <section aria-label="Filters" className="k-card" style={{ marginBottom: 16, gap: 10 }}>
+    <section aria-label="Filters" className={`k-card k-filters${open ? ' open' : ''}`} style={{ marginBottom: 16, gap: 10 }}>
+      <button className="k-filters-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Filters<span>{params.size ? describeFilters({ city: params.get('city') || undefined, maxPrice: params.get('maxPrice') ? Number(params.get('maxPrice')) : undefined, minBeds: params.get('minBeds') ? Number(params.get('minBeds')) : undefined, type: (params.get('type') as SearchFilters['type']) || undefined }) : 'All areas and prices'}</span>
+        <SlidersHorizontal size={18} color="var(--brand)" aria-hidden style={{ flex: 'none' }} />
+      </button>
+      <div className="k-filters-body">
       <div style={row}>
         <span className="k-label" style={{ width: 64 }}>WHERE</span>
         {CITIES.map(c => <button key={c} className="k-chip" aria-pressed={cities.includes(c)} onClick={() => toggleCity(c)}>{c}</button>)}
@@ -51,6 +58,7 @@ export function FilterBar() {
         {params.size > 0 && <button onClick={() => router.replace(path, { scroll: false })} style={{ border: 0, background: 'none', color: 'var(--brand)', fontWeight: 700, fontSize: 13, minHeight: 44 }}>Clear filters</button>}
       </div>
       <SaveSearch params={params} />
+      </div>
     </section>
   );
 }

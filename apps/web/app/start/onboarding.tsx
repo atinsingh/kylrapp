@@ -154,12 +154,12 @@ export function Onboarding() {
             <div style={{ fontWeight: 700 }}>RECO Information Guide</div>
             <div className="k-note">Explains being a client versus self-represented. 6 min read.</div>
             <a href="https://www.reco.on.ca/" target="_blank" rel="noreferrer" style={{ fontSize: 13, fontWeight: 700 }}>Read the guide</a>
-            <div className="k-note" style={{ fontWeight: 700, color: 'var(--brand)' }}>● Rule · before any service</div>
+            <div className="k-info"><span><strong>Rule.</strong> Before any service</span></div>
           </div>
           <div className="k-card">
             <div style={{ fontWeight: 700 }}>Your representation agreement</div>
             <div className="k-note">Form 300 to buy, Form 200 to sell, Form 346 to rent, Form 210 to lease out. You sign it before your first visit or listing, not now.</div>
-            <div className="k-note" style={{ fontWeight: 700, color: 'var(--brand)' }}>● Rule · before showings, offers or listing</div>
+            <div className="k-info"><span><strong>Rule.</strong> Before showings, offers or listing</span></div>
           </div>
           <div className="k-card" style={{ fontSize: 13 }}>
             <div style={{ fontWeight: 700, fontSize: 14 }}>What to expect</div>

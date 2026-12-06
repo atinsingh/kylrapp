@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Heart } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { redirect } from 'next/navigation';
 import type { Me } from '@klyr/contracts';
 import type { ListingCard, SavedSearch } from '@klyr/api-client';
@@ -23,11 +25,7 @@ export default async function SavedPage() {
       <SavedSearches list={searches.data ?? []} />
       <h2 className="k-label" style={{ margin: '0 0 8px' }}>SAVED HOMES</h2>
       {homes.length === 0 ? (
-        <div className="k-card" style={{ alignItems: 'flex-start' }}>
-          <strong>No saved homes yet</strong>
-          <span className="k-note">Tap Save on any listing to track its price and all-in cost.</span>
-          <Link href="/" className="k-btn" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none', width: 'auto', padding: '0 24px' }}>Search homes</Link>
-        </div>
+        <EmptyState icon={Heart} title="No saved homes yet" text="Tap Save on any home to track its price and closing cost." />
       ) : <ListingCards homes={homes} />}
       <CompareBar />
       <footer style={{ fontSize: 12, color: 'var(--muted)', marginTop: 32 }}>{BROKERAGE_LINE} · {LISTING_DATA_LINE}</footer>

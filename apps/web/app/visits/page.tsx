@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { CalendarDays } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { redirect } from 'next/navigation';
 import type { Me } from '@klyr/contracts';
 import type { Showing } from '@klyr/api-client';
@@ -32,13 +34,9 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
       <div style={{ maxWidth: 600, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h1 className="k-h1" style={{ fontSize: 28 }}>Your visits</h1>
         {booked && <div className="k-card" role="status" style={{ background: 'var(--tint)', color: 'var(--brand)', fontWeight: 600 }}>Visit requested. Your agent confirms it with the listing brokerage, and we’ll email you.</div>}
-        <p className="k-note" style={{ margin: 0 }}>Your agent arranges each visit with the listing brokerage and confirms it here. Tenant-occupied homes need 24 hours’ written notice to the tenant.</p>
+        <p className="k-info" style={{ margin: 0 }}><span>Your agent arranges each visit with the listing brokerage and confirms it here. Tenant-occupied homes need 24 hours’ written notice to the tenant.</span></p>
         {!visits.length && (
-          <section className="k-card" style={{ alignItems: 'flex-start' }}>
-            <strong>No visits yet</strong>
-            <span className="k-note">Open any home and tap “Book a visit”.</span>
-            <Link href="/" className="k-btn" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none', width: 'auto', padding: '0 24px' }}>Search homes</Link>
-          </section>
+          <EmptyState icon={CalendarDays} title="No visits yet" text="Open any home and tap “Book a visit”. Your agent confirms the time with the listing brokerage." />
         )}
         {[['UPCOMING', upcoming], ['PAST AND CANCELLED', past]].map(([label, list]) => (list as Showing[]).length > 0 && (
           <section key={label as string} className="k-card" aria-label={(label as string).toLowerCase()}>

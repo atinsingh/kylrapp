@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { FileText } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { redirect } from 'next/navigation';
 import type { Me } from '@klyr/contracts';
 import type { BuyingStatus, Offer } from '@klyr/api-client';
@@ -54,11 +56,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
         {sent && <div className="k-card" role="status" style={{ background: 'var(--tint)', color: 'var(--brand)', fontWeight: 600 }}>Signed and sent to {agent} to review. We’ll email you at each step.</div>}
         {hasDeal && <Link href="/deal" className="k-btn" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>Open your deal</Link>}
         {!list.length && (
-          <section className="k-card" style={{ alignItems: 'flex-start' }}>
-            <strong>No offers yet</strong>
-            <span className="k-note">Open a home you’ve visited and tap “Make an offer”.</span>
-            <Link href="/" className="k-btn" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none', width: 'auto', padding: '0 24px' }}>Search homes</Link>
-          </section>
+          <EmptyState icon={FileText} title="No offers yet" text="Open a home you’ve visited and tap “Make an offer”. You’ll see the closing cost at your price before you sign." />
         )}
         {list.map(o => {
           const [label, bg, fg] = STATUS[o.signBack && ['accepted', 'void'].includes(o.signBack.status) ? o.signBack.status : o.status];
@@ -87,8 +85,8 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
             </article>
           );
         })}
-        <p className="k-note" style={{ margin: 0, fontWeight: 700, color: 'var(--brand)' }}>
-          ● Rule · multiple offers: the listing brokerage must tell every buyer agent how many offers it has. Other buyers’ terms stay private unless the seller directs otherwise in writing.
+        <p className="k-info" style={{ margin: 0 }}>
+          <span><strong>Multiple offers.</strong> the listing brokerage must tell every buyer agent how many offers it has. Other buyers’ terms stay private unless the seller directs otherwise in writing.</span>
         </p>
       </div>
     </main>

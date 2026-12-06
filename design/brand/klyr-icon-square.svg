@@ -2,8 +2,8 @@
   <!-- Klyr mark: two white blocks split by a diagonal, on an iOS-blue tile. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#40A0FF"/>
-      <stop offset="1" stop-color="#007AFF"/>
+      <stop offset="0" stop-color="#4A72FF"/>
+      <stop offset="1" stop-color="#2350F0"/>
     </linearGradient>
   </defs>
   <rect width="112" height="112" fill="url(#bg)"/>

@@ -34,7 +34,7 @@ export default async function SignPage({ searchParams }: { searchParams: Promise
             ))}
           </dl>
         </section>
-        <div className="k-note" style={{ fontWeight: 700, color: 'var(--brand)' }}>● Rule · RECO requires a written buyer agreement before any visit or offer.</div>
+        <div className="k-info"><span><strong>Rule.</strong> RECO requires a written buyer agreement before any visit or offer.</span></div>
         <p className="k-note" style={{ margin: 0 }}>
           The full OREA form will be attached here once Klyr’s OREA forms licence is in place. Until then this summary is a draft for legal review and should not be relied on as the agreement.
         </p>

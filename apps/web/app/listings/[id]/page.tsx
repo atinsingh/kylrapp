@@ -49,11 +49,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <div className="k-note">Listing brokerage: {l.listingBrokerage}</div>
           </section>
 
-          <section className="k-card" aria-labelledby="allin">
-            <div id="allin" className="k-label">{e.allIn < 0 ? 'YOU GET BACK AT CLOSING' : 'ALL-IN COST TO CLOSE'} · AT ASKING</div>
-            <div style={{ fontSize: 34, fontWeight: 800, color: 'var(--brand)', letterSpacing: '-.02em' }}>{money(Math.abs(e.allIn))}</div>
-            <div className="k-note">after {money(e.cashBack)} cash back · {pct(l.coop)} offered to the buyer’s brokerage</div>
-            <div className="k-note">Estimate as of {day(e.asOf)} · <Link href="/estimate">How we estimate</Link>{e.customAssumptions ? ' · using your inputs' : ''}</div>
+          <section className="k-card" aria-labelledby="allin" style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
+            <div className="k-panel">
+              <div id="allin" className="k-label" style={{ color: 'rgba(255,255,255,.72)' }}>{e.allIn < 0 ? 'You get back at closing' : 'Closing costs after cash back'} · at asking</div>
+              <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: '-.03em', lineHeight: 1.1 }}>{money(Math.abs(e.allIn))}</div>
+              <div style={{ fontSize: 14, color: 'rgba(255,255,255,.78)' }}>after {money(e.cashBack)} Klyr cash back · plus your {money(e.down)} down payment</div>
+            </div>
+            <div style={{ padding: '14px 20px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="k-note">{pct(l.coop)} offered to the buyer’s brokerage · estimate as of {day(e.asOf)} · <Link href="/estimate">How we estimate</Link>{e.customAssumptions ? ' · using your inputs' : ''}</div>
             <Rows rows={[
               ['Ontario land transfer tax', money(e.ltt.on)],
               ...(e.ltt.onR ? [['First-time buyer refund', '−' + money(e.ltt.onR)] as [string, string]] : []),
@@ -65,6 +68,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               ['Adjustments, estimated', money(e.adjustments)],
               ['Klyr cash back', '−' + money(e.cashBack)],
             ]} total={[e.allIn < 0 ? 'You get back' : 'All-in', money(Math.abs(e.allIn))]} />
+            </div>
           </section>
 
           <Section title="MONTHLY AND DOWN PAYMENT">
@@ -131,14 +135,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       <footer style={{ fontSize: 12, color: 'var(--muted)', marginTop: 24 }}>{BROKERAGE_LINE} · Listing brokerage: {l.listingBrokerage} · {LISTING_DATA_LINE}</footer>
 
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: 'rgba(242,242,247,.92)', backdropFilter: 'blur(10px)', borderTop: '.5px solid var(--sep)' }}>
+      <div className="k-actionbar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: 'rgba(255,255,255,.97)', backdropFilter: 'blur(12px)', borderTop: '1px solid var(--line)', zIndex: 15 }}>
         <div style={{ maxWidth: 960, margin: '0 auto', padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div>
-            <div className="k-note">{e.allIn < 0 ? 'You get back' : 'All-in to close'}</div>
-            <div style={{ fontWeight: 800, color: 'var(--brand)', fontSize: 18 }}>{money(Math.abs(e.allIn))}</div>
+          <div className="k-ab-price">
+            <div className="k-note">{e.allIn < 0 ? 'You get back at closing' : 'To close, after cash back'}</div>
+            <div style={{ fontWeight: 800, fontSize: 18 }}>{money(Math.abs(e.allIn))}</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CompareToggle id={l.id} address={l.address} />
+            <span className="k-ab-compare"><CompareToggle id={l.id} address={l.address} /></span>
             <SaveButton id={l.id} saved={l.saved} address={l.address} large />
             <Link href={`/visit/${l.id}`} className="k-btn k-alt" style={{ width: 'auto', display: 'grid', placeItems: 'center', textDecoration: 'none' }}>Book a visit</Link>
             <Link href={`/offer/${l.id}`} className="k-btn" style={{ width: 'auto', display: 'grid', placeItems: 'center', textDecoration: 'none' }}>Make an offer</Link>

@@ -98,6 +98,8 @@ const css = `
 @media (max-width:560px){.hero{padding:32px 0 64px}.calc-opts{grid-template-columns:1fr}.calc-big{font-size:42px}.lf{padding:22px 18px}.lf-grid{grid-template-columns:1fr}.cheque{padding:22px 20px 18px}.cheque-wrap{padding:8px 0 0}.cheque-wrap::before{inset:24px -6px -12px 14px}}
 `;
 
+/** Whether the contact form has somewhere to send leads: Klyr's API, or the site's own store. Read at build time. */
+const LEADS_OPEN = process.env.NODE_ENV !== 'production' || !!(process.env.LEADS_API_URL || process.env.BLOB_READ_WRITE_TOKEN || process.env.LEADS_DIR);
 const ON_FEE = money(Math.round(LANDLORD_FEE * HST));
 /** The worked example used across the page: a $900,000 home with 2.5% offered to the buyer's brokerage. */
 const EX = { price: 900_000, commission: 22_500, low: 13_500, high: 18_000 };
@@ -276,7 +278,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <LeadForm />
+          <LeadForm open={LEADS_OPEN} />
         </div>
       </section>
     </>

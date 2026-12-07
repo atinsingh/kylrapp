@@ -1,17 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { API_URL } from '@/lib/links';
 
 const INTENTS = [['buy', 'Buy'], ['sell', 'Sell'], ['sell_buy', 'Sell and buy'], ['rent', 'Rent'], ['lease', 'Lease out']] as const;
 const TIMELINES = [['now', 'I’m ready now'], ['3_months', 'In the next 3 months'], ['6_months', 'In the next 6 months'], ['browsing', 'Just looking for now']] as const;
 
-/** "Talk to an agent": name, email and what they want. Sent to the Klyr API, shown in Klyr Admin → Leads. */
-export function LeadForm() {
+/**
+ * "Talk to an agent": name, email and what they want. Posts to the site's own `/api/lead`, which keeps the lead
+ * or passes it to the Klyr API. `open` is false when the site has nowhere to keep leads yet.
+ */
+export function LeadForm({ open }: { open: boolean }) {
   const [intent, setIntent] = useState<(typeof INTENTS)[number][0]>('buy');
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState('');
   const [firstName, setFirstName] = useState('');
+  const [emailed, setEmailed] = useState(false);
   // The campaign tags are on the URL someone arrived with; following a link to the form drops them, so keep them from arrival.
   const arrival = useRef<{ source?: string; medium?: string; campaign?: string }>({});
   useEffect(() => {
@@ -25,7 +28,7 @@ export function LeadForm() {
     const utm = arrival.current;
     setState('busy'); setError('');
     try {
-      const r = await fetch(`${API_URL}/leads`, {
+      const r = await fetch('/api/lead', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           name: v('name'), email: v('email'), phone: v('phone') || undefined, intent, area: v('area') || undefined,
@@ -36,6 +39,7 @@ export function LeadForm() {
       if (r.status === 429) throw new Error('Too many tries. Give it a minute and send again.');
       if (r.status === 400) throw new Error('Please check your name and email, then send again.');
       if (!r.ok) throw new Error('send failed');
+      setEmailed(!!(await r.json().catch(() => null))?.emailed);
       setFirstName(v('name').split(' ')[0] ?? '');
       setState('sent');
     } catch (err) {
@@ -45,8 +49,8 @@ export function LeadForm() {
     }
   }
 
-  // No API to send to (the site is live before the app is): say so instead of showing a form that can't work.
-  if (!API_URL) {
+  // Nowhere to keep leads yet: say so instead of showing a form that can't work.
+  if (!open) {
     return (
       <div className="lf lf-done" role="status">
         <span className="hand">almost there.</span>
@@ -60,7 +64,7 @@ export function LeadForm() {
       <div className="lf lf-done" role="status">
         <span className="hand" style={{ color: 'var(--money)' }}>got it{firstName ? `, ${firstName}` : ''}.</span>
         <h3 className="h3">A licensed Klyr agent will reply within one business day.</h3>
-        <p style={{ margin: 0, color: 'var(--muted)' }}>We’ve emailed you a confirmation. No sales calls at dinner, promise.</p>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>{emailed ? 'We’ve emailed you a confirmation. ' : ''}No sales calls at dinner, promise.</p>
       </div>
     );
   }

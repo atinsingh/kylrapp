@@ -1,14 +1,25 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
+import { Bricolage_Grotesque, Caveat, Inter } from 'next/font/google';
 import { color } from '@klyr/tokens';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { SITE_URL } from '@/lib/links';
+import { Analytics } from '@vercel/analytics/next';
 
 export const metadata: Metadata = {
-  title: 'Klyr · See every dollar before you buy, sell or rent in Ontario',
-  description: 'Klyr is an Ontario real estate brokerage that shows the full cost to close on every home, pays buyers back 60–80% of the buyer commission, and lists homes for $999 or 1%.',
-  openGraph: { title: 'Klyr · See every dollar first', description: 'The full cost to close on every Ontario home, and up to 80% of the buyer commission back to you.', type: 'website', locale: 'en_CA' },
+  metadataBase: new URL(SITE_URL),
+  title: 'Klyr · Buy a home in Ontario, get thousands back',
+  description: 'Klyr is an Ontario real estate brokerage that sends buyers 60–80% of the buyer commission after closing, shows the full cost to close on every home, and lists homes for $999 or 1%.',
+  alternates: { canonical: '/' },
+  openGraph: { title: 'Buy a home. Get thousands back.', description: 'A licensed Ontario agent, and 60–80% of the buyer commission back to you after closing.', type: 'website', locale: 'en_CA', siteName: 'Klyr' },
+  twitter: { card: 'summary_large_image' },
 };
+/** Fonts are bundled with the site at build time, so visitors' browsers never contact Google. */
+const body = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-body', display: 'swap' });
+const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--f-display', display: 'swap' });
+const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], variable: '--f-hand', display: 'swap' });
+
 export const viewport = { themeColor: color.surfaceGrouped };
 
 const css = `
@@ -16,16 +27,16 @@ const css = `
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--f-body),system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
 a{color:var(--brand);text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:none;box-shadow:0 0 0 4px rgba(35,80,240,.32);border-radius:8px}
 button,input,select{font:inherit;color:inherit}
 img{max-width:100%;display:block}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.hand{font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:26px;line-height:1.1;color:var(--brand)}
+.hand{font-family:var(--f-hand),'Bradley Hand',cursive;font-weight:700;font-size:26px;line-height:1.1;color:var(--brand)}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
-.h1,.h2,.h3,.brand{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif}
+.h1,.h2,.h3,.brand{font-family:var(--f-display),var(--f-body),system-ui,sans-serif}
 .h1{font-size:clamp(46px,7vw,92px);font-weight:800;letter-spacing:-.04em;line-height:.94;margin:0;text-wrap:balance}
 .h2{font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
 .h3{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:0}
@@ -41,7 +52,7 @@ img{max-width:100%;display:block}
 .section.white{background:#fff}
 .section.dark{background:var(--ink);color:#fff}
 .section.dark .lead{color:rgba(255,255,255,.72)}
-.section.dark .hand{font-family:Caveat,'Bradley Hand',cursive;font-weight:700;font-size:26px;line-height:1.1;color:var(--brand)}
+.section.dark .hand{font-family:var(--f-hand),'Bradley Hand',cursive;font-weight:700;font-size:26px;line-height:1.1;color:var(--brand)}
 .eyebrow{color:var(--on-dark)}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
 .grid3{display:grid;gap:20px;grid-template-columns:repeat(3,1fr)}
@@ -72,17 +83,16 @@ img{max-width:100%;display:block}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-CA">
+    <html lang="en-CA" className={`${body.variable} ${display.variable} ${hand.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <style>{css}</style>
       </head>
       <body>
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
+        {/* Cookie-free page counts. Switch on Web Analytics in Vercel, then set NEXT_PUBLIC_ANALYTICS=1. */}
+        {process.env.NEXT_PUBLIC_ANALYTICS === '1' && <Analytics />}
       </body>
     </html>
   );

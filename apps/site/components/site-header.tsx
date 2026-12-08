@@ -12,9 +12,9 @@ export function SiteHeader() {
       <div className="wrap hdr-in">
         <Link href="/" className="brand" aria-label="Klyr home"><Logo />klyr</Link>
         <nav className="nav" aria-label="Main">
-          <Link href="/#buy">Buy</Link>
-          <Link href="/#sell">Sell</Link>
-          <Link href="/#rent">Rent</Link>
+          <Link href="/">Buy</Link>
+          <Link href="/sell">Sell</Link>
+          <Link href="/rent">Rent</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/#faq">Questions</Link>
           <Link href="/#talk">Talk to us</Link>

@@ -9,14 +9,14 @@ export function SiteFooter() {
         <div className="ftr-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 320 }}>
             <Link href="/" className="brand" style={{ color: '#fff' }}><Logo size={28} /><span style={{ color: '#fff' }}>klyr</span></Link>
-            <p style={{ margin: 0 }}>The full cost to close on every Ontario home, and a licensed agent on your side.</p>
+            <p style={{ margin: 0 }}>Buy, sell or rent in Ontario with a licensed agent, and keep more of the money.</p>
           </div>
           <div>
             <h4>Klyr</h4>
             <ul>
-              <li><Link href="/#buy">Buy</Link></li>
-              <li><Link href="/#sell">Sell</Link></li>
-              <li><Link href="/#rent">Rent and lease out</Link></li>
+              <li><Link href="/">Buy</Link></li>
+              <li><Link href="/sell">Sell</Link></li>
+              <li><Link href="/rent">Rent and lease out</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
             </ul>
           </div>
@@ -33,7 +33,8 @@ export function SiteFooter() {
             <ul>
               <li><a href="https://www.reco.on.ca/" rel="noopener">RECO</a></li>
               <li><Link href="/#faq">How cash back works</Link></li>
-              <li><Link href="/#trust">Privacy and your data</Link></li>
+              <li><Link href="/privacy">Privacy</Link></li>
+              <li><Link href="/terms">Terms</Link></li>
             </ul>
           </div>
         </div>

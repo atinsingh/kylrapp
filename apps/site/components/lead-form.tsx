@@ -9,8 +9,8 @@ const TIMELINES = [['now', 'I’m ready now'], ['3_months', 'In the next 3 month
  * "Talk to an agent": name, email and what they want. Posts to the site's own `/api/lead`, which keeps the lead
  * or passes it to the Klyr API. `open` is false when the site has nowhere to keep leads yet.
  */
-export function LeadForm({ open }: { open: boolean }) {
-  const [intent, setIntent] = useState<(typeof INTENTS)[number][0]>('buy');
+export function LeadForm({ open, intent: first = 'buy' }: { open: boolean; intent?: (typeof INTENTS)[number][0] }) {
+  const [intent, setIntent] = useState<(typeof INTENTS)[number][0]>(first);
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -93,7 +93,7 @@ export function LeadForm({ open }: { open: boolean }) {
       <label className="lf-check"><input type="checkbox" name="consent" /><span>Also email me Klyr news and buying tips. Unsubscribe anytime.</span></label>
       {error && <div className="lf-error" role="alert">{error}</div>}
       <button className="btn" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Talk to an agent'}</button>
-      <p className="note" style={{ margin: 0 }}>We use your details only to reply to this request. Ask us to remove them anytime.</p>
+      <p className="note" style={{ margin: 0 }}>We use your details only to reply to this request. Ask us to remove them anytime. <a href="/privacy">Privacy</a></p>
     </form>
   );
 }

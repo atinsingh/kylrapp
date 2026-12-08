@@ -5,7 +5,6 @@ import { CashBackSlider } from '@/components/cash-back-slider';
 import { CostCalculator } from '@/components/cost-calculator';
 import { LeadForm } from '@/components/lead-form';
 import { sectionsCss } from '@/components/sections-css';
-import { LEADS_OPEN } from '@/lib/leads-open';
 import { SellerCalculator } from '@/components/seller-calculator';
 import { APP_URL, BROKERAGE_LINE, START } from '@/lib/links';
 
@@ -188,7 +187,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <LeadForm open={LEADS_OPEN} />
+          <LeadForm />
         </div>
       </section>
     </>

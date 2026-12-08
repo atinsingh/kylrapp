@@ -3,7 +3,6 @@ import { Check } from 'lucide-react';
 import { HST, LANDLORD_FEE, money, RENT_GUIDELINE } from '@klyr/core';
 import { LeadForm } from '@/components/lead-form';
 import { sectionsCss } from '@/components/sections-css';
-import { LEADS_OPEN } from '@/lib/leads-open';
 
 export const metadata: Metadata = {
   title: 'Rent or lease out a home in Ontario · Klyr',
@@ -79,7 +78,7 @@ export default function RentPage() {
             <h2 className="h2">Looking, or leasing out?</h2>
             <p className="lead">Tell us which, and where. A licensed Klyr agent will reply within one business day.</p>
           </div>
-          <LeadForm open={LEADS_OPEN} intent="rent" />
+          <LeadForm intent="rent" />
         </div>
       </section>
     </>

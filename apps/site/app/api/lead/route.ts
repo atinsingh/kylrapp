@@ -1,6 +1,8 @@
 import { LeadRequest } from '@klyr/contracts';
 import { saveLead, storeReady } from '@/lib/lead-store';
 
+export const dynamic = 'force-dynamic';
+
 /** Klyr's own API, once it's hosted: leads then go there (and show in Klyr Admin) instead of the site's store. */
 const API = process.env.LEADS_API_URL ?? (process.env.NODE_ENV !== 'production' && !storeReady() ? 'http://localhost:4000' : '');
 
@@ -13,6 +15,11 @@ function tooMany(ip: string) {
 }
 
 const json = (body: unknown, status: number) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+
+/** Whether the form can take leads right now, so the page can show the form or say it isn't open yet. */
+export function GET() {
+  return json({ open: !!API || storeReady() }, 200);
+}
 
 /** The "Talk to an agent" form. Same rules as the API's `POST /leads`: validated, bots dropped quietly. */
 export async function POST(req: Request) {

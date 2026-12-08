@@ -7,9 +7,12 @@ const TIMELINES = [['now', 'I’m ready now'], ['3_months', 'In the next 3 month
 
 /**
  * "Talk to an agent": name, email and what they want. Posts to the site's own `/api/lead`, which keeps the lead
- * or passes it to the Klyr API. `open` is false when the site has nowhere to keep leads yet.
+ * or passes it to the Klyr API. When the site has nowhere to keep leads yet, it says so instead.
  */
-export function LeadForm({ open, intent: first = 'buy' }: { open: boolean; intent?: (typeof INTENTS)[number][0] }) {
+export function LeadForm({ intent: first = 'buy' }: { intent?: (typeof INTENTS)[number][0] }) {
+  // Asked at runtime, so the same build works with or without somewhere to keep leads.
+  const [open, setOpen] = useState(true);
+  useEffect(() => { fetch('/api/lead').then(r => r.json()).then(d => setOpen(!!d.open)).catch(() => {}); }, []);
   const [intent, setIntent] = useState<(typeof INTENTS)[number][0]>(first);
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState('');

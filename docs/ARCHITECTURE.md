@@ -112,7 +112,7 @@ One deployable, with each module owning its own tables (`apps/api/src/db/schema.
 
 * **local**: `docker compose up` (PostGIS, Redis, MinIO for S3, Mailpit for SES). `pnpm db:migrate && pnpm db:seed` loads the six prototype listings.
 * **dev / staging / prod**: separate AWS accounts under one Organization, all in ca-central-1. Infrastructure as Terraform (`infra/`).
-* **CI** (`.github/workflows/ci.yml`): build, typecheck, test, and migrations against PostGIS on every PR.
+* **CI** (`.github/workflows/ci.yml`): build, typecheck, test, and migrations against PostGIS on every PR, then the browser tests (`tests/e2e`, Playwright): every marketing page, the cash-back slider, the contact form through to the site inbox, the web app's search and listing at desktop and phone width, and Klyr Admin's leads.
 * **CD**: build the API image once (`apps/api/Dockerfile`) and deploy it as two ECS services, api and worker. Site, Web, Pro and Admin ship as Next.js standalone images. The site reads `NEXT_PUBLIC_APP_URL` (the web app's address for Get started and Sign in) at build time. Mobile builds through EAS: store builds for native changes, OTA updates for JS-only fixes.
 * **Migrations**: Drizzle SQL files in `apps/api/drizzle`, applied by a one-off ECS task before each deploy. Always backward-compatible (expand, then contract).
 

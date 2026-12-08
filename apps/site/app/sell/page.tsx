@@ -4,7 +4,6 @@ import { HST, money, SELLER_FLAT_FEE, SELLER_PERCENT_FEE } from '@klyr/core';
 import { LeadForm } from '@/components/lead-form';
 import { sectionsCss } from '@/components/sections-css';
 import { SellerCalculator } from '@/components/seller-calculator';
-import { LEADS_OPEN } from '@/lib/leads-open';
 
 export const metadata: Metadata = {
   title: 'Sell your home for $999 or 1% · Klyr',
@@ -101,7 +100,7 @@ export default function SellPage() {
             <h2 className="h2">What would you keep?</h2>
             <p className="lead">Tell us about your home. A licensed Klyr agent will reply within one business day with a price range and your net under both plans.</p>
           </div>
-          <LeadForm open={LEADS_OPEN} intent="sell" />
+          <LeadForm intent="sell" />
         </div>
       </section>
     </>

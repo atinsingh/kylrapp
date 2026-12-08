@@ -43,4 +43,4 @@ pnpm --filter @klyr/admin dev   # http://localhost:3002 → back office
 pnpm --filter @klyr/mobile dev  # Expo dev server; the app talks to port 4000 on the same machine
 ```
 
-`pnpm build`, `pnpm typecheck` and `pnpm test` run across the whole repo.
+`pnpm build`, `pnpm typecheck` and `pnpm test` run across the whole repo. Browser tests: `tests/e2e/README.md`.

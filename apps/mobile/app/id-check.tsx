@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { IdCheckAnswers } from '@klyr/api-client';
 import { errorText, klyr } from '../lib/klyr';
 import { Back } from '../components/back';
-import { Button, Card, Chip, ErrorText, Field, Screen, sf, t, Title } from '../components/ui';
+import { Button, Card, Chip, ErrorText, Field, Screen, sf, t, Title, Info } from '../components/ui';
 
 const SOURCES: [IdCheckAnswers['sourceOfFunds'][number], string][] = [
   ['savings', 'Savings'], ['employment', 'Employment income'], ['sale_of_property', 'Sale of a property'],
@@ -53,7 +53,7 @@ export default function IdCheck() {
           <Chip flex label="A company or trust" on={a.buyingAs === 'company'} onPress={() => setA({ ...a, buyingAs: 'company' })} />
         </View>
       </Step>
-      <Text style={t.note}>● Rule · FINTRAC. Klyr Realty Inc., Brokerage keeps this record for 5 years and uses it only to meet FINTRAC requirements.</Text>
+      <Info title="FINTRAC.">Klyr Realty Inc., Brokerage keeps this record for 5 years and uses it only to meet FINTRAC requirements.</Info>
       <ErrorText>{error}</ErrorText>
       <Button title="Submit" disabled={!scanned || a.occupation.trim().length < 2 || !a.sourceOfFunds.length} onPress={submit} />
     </Screen>

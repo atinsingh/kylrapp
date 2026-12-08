@@ -18,7 +18,7 @@ export function TabBar() {
   const insets = useSafeAreaInsets();
   if (!TABS.some(([href]) => href === path)) return null;
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: 'rgba(249,249,249,0.96)', borderTopWidth: 0.5, borderTopColor: color.separator, paddingBottom: Math.max(insets.bottom, 4), paddingTop: 6 }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line, paddingBottom: Math.max(insets.bottom, 4), paddingTop: 6 }}>
       {TABS.map(([href, label, on, off]) => {
         const active = path === href;
         return (

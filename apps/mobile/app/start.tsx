@@ -4,7 +4,7 @@ import type { ConsumerPlan } from '@klyr/contracts';
 import { color } from '@klyr/tokens';
 import { useAuth } from '../lib/auth';
 import { errorText, klyr } from '../lib/klyr';
-import { Button, Card, Check, Chip, ErrorText, Field, Progress, Screen, sf, t, Title } from '../components/ui';
+import { Button, Card, Check, Chip, ErrorText, Field, Progress, Screen, sf, t, Title, Info } from '../components/ui';
 import { CodeEntry } from '../components/code-entry';
 
 const PLANS: [ConsumerPlan, string, string][] = [
@@ -140,12 +140,12 @@ export default function Start() {
             <Text style={sf(700)}>RECO Information Guide</Text>
             <Text style={t.note}>Explains being a client versus self-represented. 6 min read.</Text>
             <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.reco.on.ca/')} style={{ ...sf(700), fontSize: 13, color: color.brand, textDecorationLine: 'underline' }}>Read the guide</Text>
-            <Text style={{ ...sf(700), fontSize: 12, color: color.brand }}>● Rule · before any service</Text>
+            <Info title="Rule.">Before any service</Info>
           </Card>
           <Card>
             <Text style={sf(700)}>Your representation agreement</Text>
             <Text style={t.note}>Form 300 to buy, Form 200 to sell, Form 346 to rent, Form 210 to lease out. You sign it before your first visit or listing, not now.</Text>
-            <Text style={{ ...sf(700), fontSize: 12, color: color.brand }}>● Rule · before showings, offers or listing</Text>
+            <Info title="Rule.">Before showings, offers or listing</Info>
           </Card>
           <Card>
             <Text style={sf(700)}>What to expect</Text>

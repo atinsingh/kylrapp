@@ -6,7 +6,7 @@ import { money, TORONTO, torontoWhen } from '@klyr/core';
 import { color } from '@klyr/tokens';
 import { Back } from '../components/back';
 import { StepUp } from '../components/step-up';
-import { display, Button, Card, ErrorText, Field, Screen, sf, t, Title } from '../components/ui';
+import { display, Button, Card, ErrorText, Field, Screen, sf, t, Title, Empty, Info } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { errorText, klyr } from '../lib/klyr';
 
@@ -34,9 +34,9 @@ export default function Offers() {
       <Title>Your offers</Title>
       <ErrorText>{error}</ErrorText>
       {hasDeal && <Button title="Open your deal" onPress={() => router.push('/deal')} />}
-      {list?.length === 0 && <Card><Text style={sf(700)}>No offers yet</Text><Text style={t.note}>Open a home you’ve visited and tap “Offer”.</Text></Card>}
+      {list?.length === 0 && <Empty icon="document-text-outline" title="No offers yet" text="Open a home you’ve visited and tap “Offer”. You’ll see the closing cost at your price before you sign." action="Search homes" onPress={() => router.push('/home')} />}
       {list?.map(o => <OfferCard key={o.id} o={o} onChange={load} />)}
-      <Text style={{ ...sf(700), fontSize: 12, color: color.brand }}>● Rule · multiple offers: the listing brokerage must tell every buyer agent how many offers it has. Other buyers’ terms stay private.</Text>
+      <Info title="Multiple offers.">The listing brokerage must tell every buyer agent how many offers it has. Other buyers’ terms stay private.</Info>
     </Screen>
   );
 }

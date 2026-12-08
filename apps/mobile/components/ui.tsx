@@ -30,7 +30,7 @@ export function IconTile({ name, bg, size = 30 }: { name: IconName; bg: string; 
   return <View style={{ width: size, height: size, borderRadius: size * 0.23, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={name} size={size * 0.6} tint="#fff" /></View>;
 }
 /** Apple system colours for icon tiles. */
-export const tile = { blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30', indigo: '#5856D6', purple: '#AF52DE', pink: '#FF2D55', teal: '#30B0C7', gray: '#8E8E93' } as const;
+export const tile = { blue: color.brand, green: '#34C759', orange: '#FF9500', red: '#FF3B30', indigo: '#5856D6', purple: '#AF52DE', pink: '#FF2D55', teal: '#30B0C7', gray: '#8E8E93' } as const;
 
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const inner = <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 20, paddingBottom: 40 }}>{children}</View>;
@@ -108,13 +108,35 @@ export function Title({ children, sub }: { children: string; sub?: string }) {
   return <View style={{ gap: 4, marginTop: 4 }}><Text accessibilityRole="header" style={t.h1}>{children}</Text>{sub ? <Text style={t.sub}>{sub}</Text> : null}</View>;
 }
 
+/** A rule or disclosure: quiet, never mistaken for a link or an error. Same as `k-info` on the web. */
+export function Info({ title, children }: { title?: string; children: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, backgroundColor: color.canvas, borderRadius: 12, padding: 12 }}>
+      <Icon name="information-circle-outline" size={20} tint={color.textTertiary} />
+      <Text style={{ ...sf(), flex: 1, fontSize: 14, lineHeight: 20, color: color.textSecondary }}>{title ? <Text style={{ ...sf(600), color: color.text }}>{title} </Text> : null}{children}</Text>
+    </View>
+  );
+}
+
+/** Nothing here yet: an icon, a title, one line on how to start, and the one action that does. */
+export function Empty({ icon, title, text, action, onPress }: { icon: IconName; title: string; text: string; action?: string; onPress?: () => void }) {
+  return (
+    <View style={{ backgroundColor: color.surface, borderRadius: radius.card, borderWidth: 1, borderColor: color.line, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center', gap: 8 }}>
+      <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: color.brandTint, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}><Icon name={icon} size={26} tint={color.brand} /></View>
+      <Text style={{ ...sf(700), fontSize: 18, color: color.text, textAlign: 'center' }}>{title}</Text>
+      <Text style={{ ...sf(), fontSize: 15, lineHeight: 21, color: color.textSecondary, textAlign: 'center' }}>{text}</Text>
+      {action && onPress ? <View style={{ alignSelf: 'stretch', marginTop: 8 }}><Button title={action} onPress={onPress} /></View> : null}
+    </View>
+  );
+}
+
 /** The one number that matters on a screen (all-in, net, rent after fees), on a dark panel. */
 export function Hero({ label, value, sub, tone = 'ink' }: { label: string; value: string; sub?: string; tone?: 'ink' | 'grey' }) {
   return (
-    <View accessibilityLabel={`${label}: ${value}`} style={{ backgroundColor: tone === 'ink' ? color.panel : '#48484A', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 20, gap: 4 }}>
-      <Text style={{ ...sf(600), fontSize: 13, color: '#98989D', textTransform: 'uppercase' }}>{label}</Text>
+    <View accessibilityLabel={`${label}: ${value}`} style={{ backgroundColor: tone === 'ink' ? color.panel : color.textSecondary, borderRadius: 16, paddingHorizontal: 20, paddingVertical: 20, gap: 4 }}>
+      <Text style={{ ...sf(600), fontSize: 13, color: 'rgba(255,255,255,0.68)', textTransform: 'uppercase' }}>{label}</Text>
       <Text style={{ ...sf(800), fontSize: 40, lineHeight: 48, letterSpacing: -0.6, color: '#fff' }}>{value}</Text>
-      {sub ? <Text style={{ ...sf(), fontSize: 15, lineHeight: 20, color: '#AEAEB2' }}>{sub}</Text> : null}
+      {sub ? <Text style={{ ...sf(), fontSize: 15, lineHeight: 20, color: 'rgba(255,255,255,0.78)' }}>{sub}</Text> : null}
     </View>
   );
 }

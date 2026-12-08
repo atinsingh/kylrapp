@@ -6,7 +6,7 @@ import { TORONTO, torontoWhen } from '@klyr/core';
 import { color } from '@klyr/tokens';
 import { errorText, klyr } from '../lib/klyr';
 import { Back } from '../components/back';
-import { Button, Card, Chip, ErrorText, Screen, sf, t, Title } from '../components/ui';
+import { Button, Card, Chip, ErrorText, Screen, sf, t, Title, Empty } from '../components/ui';
 
 const STATUS: Record<Showing['status'], [string, string, string]> = {
   requested: ['Waiting for your agent to confirm', '#FFF2E5', '#C93400'],
@@ -64,7 +64,7 @@ export default function Visits() {
       <Back />
       <Title sub="Your agent arranges each visit with the listing brokerage and confirms it here. Tenant-occupied homes need 24 hours’ written notice to the tenant.">Your visits</Title>
       <ErrorText>{error}</ErrorText>
-      {visits?.length === 0 && <Card><Text style={sf(700)}>No visits yet</Text><Text style={t.note}>Open any home and tap “Book a visit”.</Text></Card>}
+      {visits?.length === 0 && <Empty icon="calendar-outline" title="No visits yet" text="Open any home and tap “Book a visit”. Your agent confirms the time with the listing brokerage." action="Search homes" onPress={() => router.push('/home')} />}
       {visits?.map(v => {
         const [label, bg, fg] = STATUS[v.status];
         const upcoming = (v.status === 'requested' || v.status === 'confirmed') && Date.parse(v.at) > Date.now();

@@ -1,4 +1,5 @@
 import { Image, Text, View } from 'react-native';
+import { BROKERAGE_LINE } from '@klyr/contracts';
 import { router } from 'expo-router';
 import { color } from '@klyr/tokens';
 import { display, Button, Card, Screen, sf, t } from '../components/ui';
@@ -21,7 +22,7 @@ export default function Welcome() {
           <Button title="Get started" onPress={() => router.push('/start')} />
           <Button title="I already have an account" alt onPress={() => router.push('/signin')} />
         </View>
-        <Text style={{ ...t.note, textAlign: 'center' }}>Klyr Realty Inc., Brokerage · Registered with RECO</Text>
+        <Text style={{ ...t.note, textAlign: 'center' }}>{BROKERAGE_LINE}</Text>
       </View>
     </Screen>
   );

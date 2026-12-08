@@ -9,3 +9,4 @@ export * from './renting.js';
 export * from './quotes.js';
 export * from './admin.js';
 export * from './leads.js';
+export * from './brokerage.js';

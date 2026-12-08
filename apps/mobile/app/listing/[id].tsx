@@ -59,8 +59,8 @@ export default function Listing() {
             <Text style={t.note}>Listing brokerage: {l.listingBrokerage}</Text>
           </View>
 
-          <Hero label={`${e.allIn < 0 ? 'You get back at closing' : 'All-in cost to close'} · at asking`} value={money(Math.abs(e.allIn))}
-            sub={`After ${money(e.cashBack)} cash back · ${pct(l.coop)} offered to the buyer’s brokerage · estimate as of ${day(e.asOf)}${e.customAssumptions ? ' · using your inputs' : ''}`} />
+          <Hero label={`${e.allIn < 0 ? 'You get back at closing' : 'Closing costs after cash back'} · at asking`} value={money(Math.abs(e.allIn))}
+            sub={`After ${money(e.cashBack)} Klyr cash back, plus your ${money(e.down)} down payment · ${pct(l.coop)} offered to the buyer’s brokerage · estimate as of ${day(e.asOf)}${e.customAssumptions ? ' · using your inputs' : ''}`} />
 
           <Card>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -132,10 +132,10 @@ export default function Listing() {
         </View>
       </ScrollView>
 
-      <SafeAreaView edges={['bottom']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(249,249,249,0.96)', borderTopWidth: 0.5, borderTopColor: color.separator }}>
+      <SafeAreaView edges={['bottom']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.line }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 }}>
           <View>
-            <Text style={t.note}>{e.allIn < 0 ? 'You get back' : 'All-in to close'}</Text>
+            <Text style={t.note}>{e.allIn < 0 ? 'You get back at closing' : 'To close, after cash back'}</Text>
             <Text style={{ ...sf(800), fontSize: 20, letterSpacing: -0.5, color: color.text }}>{money(Math.abs(e.allIn))}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 6 }}>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BROKERAGE_LINE } from '@klyr/contracts';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +8,7 @@ import { money, shortDate } from '@klyr/core';
 import { color } from '@klyr/tokens';
 import { useAuth } from '../lib/auth';
 import { errorText, klyr } from '../lib/klyr';
-import { Card, Chip, ErrorText, Icon, type IconName, IconTile, sf, t, tile } from '../components/ui';
+import { Card, Chip, ErrorText, Icon, type IconName, IconTile, sf, t, tile, Empty } from '../components/ui';
 import { PhotoStrip } from '../components/photo-strip';
 import { HomesMap } from '../components/homes-map';
 import { useCompare } from '../lib/compare';
@@ -78,7 +79,7 @@ export default function Home() {
           </View>
           <View>
             <Text accessibilityRole="header" style={t.h1}>{savedOnly ? 'Saved Homes' : 'Homes'}</Text>
-            <Text style={t.sub}>{me?.legalName ? `Hi ${me.legalName.split(' ')[0]}. ` : ''}Prices are the all-in cost to close, after your cash back.</Text>
+            <Text style={t.sub}>{me?.legalName ? `Hi ${me.legalName.split(' ')[0]}. ` : ''}Every home shows what you’ll pay to close after your cash back.</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(118,118,128,0.12)', borderRadius: 10, paddingHorizontal: 8, minHeight: 38 }}>
             <Icon name="search" size={18} tint={color.textTertiary} />
@@ -124,10 +125,8 @@ export default function Home() {
           {savedNote ? <Text accessibilityLiveRegion="polite" style={{ ...sf(500), fontSize: 15, color: color.money }}>{savedNote}</Text> : null}
           {view === 'map' && shown && shown.length > 0 && <HomesMap homes={shown} onOpen={id => router.push(`/listing/${id}`)} />}
           {shown?.length === 0 && (
-            <Card>
-              <Text style={sf(600)}>{savedOnly ? 'No saved homes yet' : 'No homes match'}</Text>
-              <Text style={t.note}>{savedOnly ? 'Tap the heart on any home to track its price and all-in cost.' : 'Try a higher budget or another city.'}</Text>
-            </Card>
+            <Empty icon={savedOnly ? 'heart-outline' : 'search-outline'} title={savedOnly ? 'No saved homes yet' : 'No homes match'}
+              text={savedOnly ? 'Tap the heart on any home to track its price and closing cost.' : 'Try a higher budget or another city.'} />
           )}
           {view === 'list' && shown?.map(h => (
             <View key={h.id} style={{ backgroundColor: color.surface, borderRadius: 14, overflow: 'hidden' }}>
@@ -138,15 +137,18 @@ export default function Home() {
                   <Icon name={h.saved ? 'heart' : 'heart-outline'} size={20} tint={h.saved ? tile.red : color.text} />
                 </Pressable>
               </View>
-              <Pressable accessibilityRole="link" accessibilityLabel={`${h.address}, ${h.city}, all-in ${money(h.allIn)}`} onPress={() => router.push(`/listing/${h.id}`)} style={{ paddingHorizontal: 14, paddingTop: 12, gap: 2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={{ ...sf(600), fontSize: 17, color: color.text, flex: 1 }} numberOfLines={1}>{h.address}</Text>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${money(h.price)}, ${h.address}, ${h.city}. ${h.allIn < 0 ? `You get ${money(-h.allIn)} back at closing` : `${money(h.allIn)} to close after cash back`}`} onPress={() => router.push(`/listing/${h.id}`)} style={{ paddingHorizontal: 14, paddingTop: 12, gap: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                  <Text style={{ ...sf(800), fontSize: 22, letterSpacing: -0.4, color: color.text, flex: 1 }}>{money(h.price)}</Text>
                   {h.viewedAt ? <Text style={t.note}>{viewed(h.viewedAt)}</Text> : null}
                 </View>
-                <Text style={t.sub}>{h.city} · {h.beds} bd · {h.baths} ba · {h.type} · {money(h.price)}</Text>
-                <Text style={{ ...sf(), fontSize: 15, lineHeight: 22, color: color.textSecondary }}>
-                  <Text style={{ ...sf(700), color: color.money }}>{money(Math.abs(h.allIn))} {h.allIn < 0 ? 'back' : 'all-in'}</Text> · {money(h.cashBack)} cash back · {money(h.monthly)}/mo
-                </Text>
+                <Text style={{ ...sf(600), fontSize: 16, color: color.text }} numberOfLines={1}>{h.address}, {h.city}</Text>
+                <Text style={t.note}>{h.beds} bd · {h.baths} ba · {h.type} · {money(h.monthly)}/mo</Text>
+                <View style={{ alignSelf: 'flex-start', backgroundColor: color.moneyTint, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, marginTop: 6 }}>
+                  <Text style={{ ...sf(), fontSize: 14, color: color.money }}>
+                    {h.allIn < 0 ? <><Text style={sf(700)}>You get {money(-h.allIn)} back</Text> at closing</> : <><Text style={sf(700)}>{money(h.allIn)} to close</Text> after {money(h.cashBack)} cash back</>}
+                  </Text>
+                </View>
               </Pressable>
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 12 }}>
                 <Text style={{ ...t.note, flex: 1, fontSize: 12, color: color.textTertiary }}>Listing brokerage: {h.listingBrokerage}</Text>
@@ -158,7 +160,7 @@ export default function Home() {
               </View>
             </View>
           ))}
-          <Text style={{ ...t.note, textAlign: 'center', marginTop: 8, fontSize: 12 }}>Klyr Realty Inc., Brokerage · Registered with RECO · Listing data © PropTx, used under VOW terms</Text>
+          <Text style={{ ...t.note, textAlign: 'center', marginTop: 8, fontSize: 12 }}>{BROKERAGE_LINE} · Listing data © PropTx, used under VOW terms</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

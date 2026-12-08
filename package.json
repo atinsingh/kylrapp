@@ -1,0 +1,32 @@
+{
+  "name": "klyr",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "db:up": "docker compose up -d postgres redis minio mailpit",
+    "db:migrate": "pnpm --filter @klyr/api db:migrate",
+    "db:seed": "pnpm --filter @klyr/api db:seed"
+  },
+  "devDependencies": {
+    "turbo": "2.11.10",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws@>=7.0.0 <7.5.14": "7.5.14",
+      "ws@>=8.0.0 <8.23.0": "8.23.0",
+      "node-forge@<1.4.4": "1.4.4",
+      "terser@>=5.0.0 <5.51.3": "5.51.3",
+      "glob@>=13.0.0 <13.0.7": "13.0.7",
+      "zod@>=4.0.0 <4.6.6": "4.6.7"
+    }
+  }
+}

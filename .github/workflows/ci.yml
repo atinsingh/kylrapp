@@ -1,0 +1,38 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5
+        env: { POSTGRES_USER: klyr, POSTGRES_PASSWORD: klyr, POSTGRES_DB: klyr }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U klyr" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://klyr:klyr@localhost:5432/klyr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Migrations apply cleanly
+        run: pnpm db:migrate && pnpm db:seed
+      - name: Browser tests
+        run: |
+          psql "$DATABASE_URL" -c "delete from totp_credentials where user_id = (select id from users where email = 'priya.nair@klyr.example'); delete from email_codes where email = 'priya.nair@klyr.example'"
+          pnpm --filter @klyr/e2e exec playwright install --with-deps chromium
+          pnpm --filter @klyr/e2e e2e
+      - name: Browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-results, path: tests/e2e/.out, retention-days: 7 }
